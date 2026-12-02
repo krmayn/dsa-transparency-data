@@ -103,7 +103,8 @@ def test_orphan_ads_without_base_kept_as_ads_section():
 
 def test_shein_rich_text_corrections_use_replacement_values():
     rows = convert.read_xlsx_sheet(
-        Path(__file__).resolve().parents[1] / "shein.xlsx",
+        Path(__file__).resolve().parents[1]
+        / "shein-transparency/raw/shein-2025-h2-corrected.xlsx",
         "7_appeals_and_recidivism",
     )
     disputes = [

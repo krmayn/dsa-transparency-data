@@ -110,9 +110,11 @@ RAW_ARCHIVES = {
 # Browser-fetched artifacts stored outside harmonised-reports/raw/. These use
 # explicit repo-relative paths because they belong to a VLOP or another dataset.
 EXTRA_ARCHIVES = {
+    "Wikipedia": [("archived H1 2026 XLS", "wikimedia/wikipedia-2026-h1.xls")],
     "Shein": [
+        ("archived H1 2026 XLSX", "shein.xlsx"),
         ("archived H1 2025 XLSX", "shein-transparency/raw/shein-2025-h1.xlsx"),
-        ("archived updated H2 2025 XLSX", "shein.xlsx"),
+        ("archived corrected H2 2025 XLSX", "shein-transparency/raw/shein-2025-h2-corrected.xlsx"),
     ],
 }
 
@@ -157,7 +159,7 @@ def archive_links(platform: str) -> list[tuple[str, str]]:
 # so a label-based pattern would miss them and duplicate the links on re-run.
 _ARCHIVE_RE = re.compile(
     r"(?: · \[[^\]]*\]\((?:harmonised-reports/(?:extracted|raw)|pdf-reports|shein-transparency/raw)/[^)]*\)"
-    r"| · \[[^\]]*\]\(shein\.xlsx\))+"
+    r"| · \[[^\]]*\]\((?:shein\.xlsx|wikimedia/wikipedia-2026-h1\.xls)\))+"
 )
 
 

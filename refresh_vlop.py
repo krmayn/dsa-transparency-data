@@ -17,6 +17,7 @@ from pathlib import Path
 from urllib.parse import urljoin
 
 import requests
+import xlrd
 from bs4 import BeautifulSoup
 
 
@@ -98,6 +99,12 @@ XLSX_SOURCES = {
         "snapchat.xlsx",
     ),
 }
+
+
+WIKIPEDIA_SOURCE = (
+    "https://upload.wikimedia.org/wikipedia/foundation/7/71/"
+    "Wikipedia_-_DSA_transparency_report_template_2026-08-31.xls"
+)
 
 
 def get(session: requests.Session, url: str) -> bytes:
@@ -225,6 +232,16 @@ def main() -> None:
         output.parent.mkdir(parents=True, exist_ok=True)
         output.write_bytes(payload)
         print(f"{name}: installed workbook in {output.relative_to(ROOT)}")
+
+    payload = get(session, WIKIPEDIA_SOURCE)
+    workbook = xlrd.open_workbook(file_contents=payload)
+    tables = {table_number(sheet) for sheet in workbook.sheet_names()}
+    if not set(range(1, 12)).issubset(tables):
+        raise RuntimeError("Wikipedia: workbook is missing Annex I tables")
+    output = ROOT / "wikimedia/wikipedia-2026-h1.xls"
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_bytes(payload)
+    print(f"Wikipedia: installed workbook in {output.relative_to(ROOT)}")
 
 
 if __name__ == "__main__":

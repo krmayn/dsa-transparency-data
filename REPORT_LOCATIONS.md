@@ -367,10 +367,10 @@ VLOP in May 2025 but still publishes.)
 
 The EU-designated Very Large Online Platforms / Search Engines (45 M+ EU users)
 are included here for completeness. They report **semi-annually**; current H1
-2026 Annex I packages were published in August 2026. Wikipedia's latest located
-package remains H2 2025. Google Multi-Services is a reporting unit in Google's
-published package, rather than a separately designated service. Aggregated index: the
-EC [DSA transparency page](https://digital-strategy.ec.europa.eu/en/policies/dsa-brings-transparency).
+2026 Annex I packages are indexed on the EC [DSA transparency page](https://digital-strategy.ec.europa.eu/en/policies/dsa-brings-transparency).
+Google Multi-Services is a reporting unit in Google's published package.
+[Reddit, Roblox and ChatGPT were designated on 31 August 2026](https://digital-strategy.ec.europa.eu/en/news/commission-designates-chatgpt-reddit-roblox-under-digital-services-act).
+The existing 2025 filings from Reddit and Roblox are listed under their service categories.
 
 | Platform | Operating company | Report URL | Format / period | Confidence |
 |----------|-------------------|------------|-----------------|------------|
@@ -380,8 +380,8 @@ EC [DSA transparency page](https://digital-strategy.ec.europa.eu/en/policies/dsa
 | Booking.com | Booking.com B.V. | [H1 2026 ZIP](https://q-xx.bstatic.com/data/mobile/DSA_Transparency_Report_-_7th_report_-_28_August_2026.zip) · [archived data](booking-com) | ZIP (harmonised template); H1 2026 | verified |
 | Facebook | Meta Platforms Ireland | [Meta regulatory reports](https://transparency.meta.com/reports/regulatory-transparency-reports/) · [archived data](meta/facebook) | CSV set (harmonised template); H1 2026 | verified |
 | Instagram | Meta Platforms Ireland | [Meta regulatory reports](https://transparency.meta.com/reports/regulatory-transparency-reports/) · [archived data](meta/instagram) | CSV set (harmonised template); H1 2026 | verified |
-| LinkedIn | LinkedIn Ireland | [H1 2026 ZIP](https://delivery-p143253-e1476319.adobeaemcloud.com/adobe/assets/urn:aaid:aem:5a48363c-f3e8-494e-8373-d3719fe2e64b/original/as/LinkedIn-August-2026-Digital-Services-Act-Transparency-Report%201.zip) · [archived data](microsoft/linkedin) | ZIP (harmonised template); H1 2026 | verified |
-| Pinterest | Pinterest Europe | [H1 2026 ZIP](https://cdn.sanity.io/files/26f0hyrt/pinpolicy_prod/a3222c3ee1b4b5a9385fc4194174751ec71d1cbb.zip) · [archived data](pinterest) | ZIP (harmonised template); H1 2026 | verified |
+| LinkedIn | LinkedIn Ireland | [H1 2026 ZIP](https://delivery-p143253-e1476319.adobeaemcloud.com/adobe/assets/urn:aaid:aem:5a48363c-f3e8-494e-8373-d3719fe2e64b/original/as/LinkedIn-August-2026-Digital-Services-Act-Transparency-Report%201.zip) · [archived data](microsoft/linkedin) · [archived data](harmonised-reports/extracted/linkedin) | ZIP (harmonised template); H1 2026 | verified |
+| Pinterest | Pinterest Europe | [H1 2026 ZIP](https://cdn.sanity.io/files/26f0hyrt/pinpolicy_prod/a3222c3ee1b4b5a9385fc4194174751ec71d1cbb.zip) · [archived data](pinterest) · [archived data](harmonised-reports/extracted/pinterest) | ZIP (harmonised template); H1 2026 | verified |
 | Snapchat | Snap Group Ltd | [H1 2026 XLSX](https://assets.ctfassets.net/kw9k15zxztrs/6x5387aq1lqbPysLxLJ2dd/1a6a4bf6918b6f98e41250d5f0fe570f/Snap_DSA_TR_H1_2026.xlsx) · [archived data](snapchat.xlsx) | XLSX (harmonised template); H1 2026 | verified |
 | TikTok | TikTok Technology Ltd | [H1 2026 ZIP](https://sf16-va.tiktokcdn.com/obj/eden-va2/zayvwlY_fjulyhwzuhy%5B/ljhwZthlaukjlkulzlp/DSA_H1_2026/TikTok%20DSA%20Transparency%20Report%20Jan-June%202026_.zip) · [archived data](tiktok) | ZIP (harmonised template); H1 2026 | verified |
 | X (Twitter) | Twitter International Unlimited Co. | [H1 2026 ZIP](https://transparency.x.com/content/dam/transparency-twitter/dsa/transparency-report/DSA-Transparency-Report-H1-2026.zip) · [archived data](x) | ZIP (harmonised template); H1 2026 | verified |
@@ -391,11 +391,11 @@ EC [DSA transparency page](https://digital-strategy.ec.europa.eu/en/policies/dsa
 | Google Multi-Services | Google Ireland | [Report downloads](https://transparencyreport.google.com/report-downloads?hl=en) · [archived data](google/multi-services) | ZIP (harmonised template); H1 2026 | verified |
 | Google Shopping | Google Ireland | [Report downloads](https://transparencyreport.google.com/report-downloads?hl=en) · [archived data](google/shopping) | ZIP (harmonised template); H1 2026 | verified |
 | Google Search (VLOSE) | Google Ireland | [Report downloads](https://transparencyreport.google.com/report-downloads?hl=en) · [archived data](google/search) | ZIP (harmonised template); H1 2026 | verified |
-| Bing (VLOSE) | Microsoft Ireland | [H1 2026 XLSX](https://cdn-dynmedia-1.microsoft.com/is/content/microsoftcorp/CY2026-H1-Microsoft-Bing-EU-DSA-Report1.xlsx) · [archived data](microsoft/bing.xlsx) | XLSX (harmonised template); H1 2026 | verified |
+| Bing (VLOSE) | Microsoft Ireland | [H1 2026 XLSX](https://cdn-dynmedia-1.microsoft.com/is/content/microsoftcorp/CY2026-H1-Microsoft-Bing-EU-DSA-Report1.xlsx) · [archived data](microsoft/bing.xlsx) · [archived PDF](pdf-reports/bing-vlose) | XLSX (harmonised template); H1 2026 | verified |
 | Zalando | Zalando SE | [H1 2026 ZIP](https://corporate.zalando.com/sites/default/files/media-download/zalando-se_dsa-transparency-report-august-2026.zip) · [archived data](zalando) | ZIP (harmonised template); H1 2026 | verified |
-| Shein | Roadget Business (Shein) | [H1 2026 XLSX](https://shein.ltwebstatic.com/tinypic/2026/09/02/17883154343995654501.xlsx) · [archived data](shein.xlsx) | XLSX (harmonised template); H1 2026 | verified |
+| Shein | Roadget Business (Shein) | [H1 2026 XLSX](https://shein.ltwebstatic.com/tinypic/2026/09/02/17883154343995654501.xlsx) · [archived H1 2026 XLSX](shein.xlsx) · [archived H1 2025 XLSX](shein-transparency/raw/shein-2025-h1.xlsx) · [archived corrected H2 2025 XLSX](shein-transparency/raw/shein-2025-h2-corrected.xlsx) | XLSX (harmonised template); H1 2026 | verified |
 | Temu | Whaleco / Elementary Innovation | [Transparency center](https://www.temu.com/transparency-center-reports.html) · [archived data](temu) | ZIP (harmonised template); H1 2026 | verified |
-| Wikipedia | Wikimedia Foundation | [Feb 2026 XLS](https://foundation.wikimedia.org/wiki/File:Wikipedia_-_DSA_transparency_report_2026-02-28.xls) · [archived data](harmonised-reports/extracted/wikipedia) | XLS (harmonised template); Feb 2026 (H2 2025) | verified |
+| Wikipedia | Wikimedia Foundation | [Aug 2026 XLS](https://foundation.wikimedia.org/wiki/File:Wikipedia_-_DSA_transparency_report_template_2026-08-31.xls) · [Feb 2026 XLS](https://foundation.wikimedia.org/wiki/File:Wikipedia_-_DSA_transparency_report_2026-02-28.xls) · [archived data](harmonised-reports/extracted/wikipedia) · [archived H1 2026 XLS](wikimedia/wikipedia-2026-h1.xls) | XLS (harmonised template); H1 2026 and H2 2025 | verified |
 | WhatsApp Channels | WhatsApp Ireland Limited | [Transparency reports](https://www.whatsapp.com/legal/transparencyreports?lang=en) · [archived data](whatsapp-channels) | ZIP (harmonised template); H1 2026 | verified |
 | Pornhub | Aylo (Technius Ltd) | [H1 2026 ZIP](https://ei.phncdn.com/static/misc/legal/Pornhub_DSA_Transparency_Report_August_2026_1787935691.zip) · [archived data](pornhub) | ZIP (harmonised template); H1 2026 | verified |
 | XVideos | WebGroup Czech Republic | [H1 2026 ZIP](https://public-assets.xvideos-cdn.com/transparency/XVideos+-+Transparency+report+-+January-June+2026.zip) · [archived data](xvideos) | ZIP (harmonised template); H1 2026 | verified |

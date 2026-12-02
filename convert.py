@@ -16,7 +16,7 @@ import xlrd
 REPORTS_DIR = Path(__file__).parent
 OUT_FILE = REPORTS_DIR / "vlop-dsa.json"
 
-# Each entry has name, platform, and either dir (CSV directory) or xlsx (single xlsx file).
+# Each entry has a name, platform, and a CSV directory or workbook path.
 SERVICE_DEFS = [
     {"name": "Google Maps",      "dir":  "google/maps",            "platform": "Google", "surfaces": True},
     {"name": "Google Play",      "dir":  "google/play",            "platform": "Google", "surfaces": True},
@@ -39,7 +39,6 @@ SERVICE_DEFS = [
     {"name": "App Store",        "xlsx": "apple/app-store.xlsx",   "platform": "Apple"},
     {"name": "Bing",             "xlsx": "microsoft/bing.xlsx",    "platform": "Microsoft"},
     {"name": "SHEIN",            "xlsx": "shein.xlsx",             "platform": "Shein"},
-    # Wikipedia had not published a 2026-H1 harmonised report at refresh time.
     {"name": "Zalando",          "dir":  "zalando",                "platform": "Zalando"},
     {"name": "Temu",             "dir":  "temu",                   "platform": "Temu"},
     {"name": "Snapchat",         "xlsx": "snapchat.xlsx",          "platform": "Snap"},
@@ -49,6 +48,7 @@ SERVICE_DEFS = [
     {"name": "Pornhub",          "dir":  "pornhub",               "platform": "Aylo"},
     {"name": "XVideos",          "dir":  "xvideos",               "platform": "WebGroup Czech Republic"},
     {"name": "XNXX",             "dir":  "xnxx",                  "platform": "NKL Associates"},
+    {"name": "Wikipedia",        "xls":  "wikimedia/wikipedia-2026-h1.xls", "platform": "Wikimedia Foundation"},
 ]
 
 services = []
@@ -578,7 +578,7 @@ def main():
     out = {
         "meta": {
             "period": "2026-01-01/2026-06-30",
-            "generated": "2026-09-05",
+            "generated": "2026-12-02",
         },
         "services": services,
         "service_platforms": service_platforms,

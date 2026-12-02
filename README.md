@@ -1,8 +1,8 @@
 # DSA Transparency Data
 
-Archive of EU [Digital Services Act](https://eur-lex.europa.eu/eli/reg/2022/2065/oj) transparency reports for 25 services covering **H1 2026 (1 January – 30 June 2026)**, published August 2026. This covers the designated VLOPs/VLOSEs with a current harmonised report available at refresh time. WhatsApp Channels is included following its designation; Wikipedia remains in the historical archive but is omitted from this snapshot because no H1 2026 edition was published by the refresh date. Stripchat, designated in December 2023, was [de-designated in May 2025](https://digital-strategy.ec.europa.eu/en/policies/list-designated-vlops-and-vloses) and is therefore not included.
+Archive of EU [Digital Services Act](https://eur-lex.europa.eu/eli/reg/2022/2065/oj) transparency reports for **H1 2026 (1 January – 30 June 2026)**. The snapshot contains 25 designated VLOPs and VLOSEs with H1 filings, plus Google's Multi-Services reporting unit. Wikipedia's [August 2026 workbook](https://foundation.wikimedia.org/wiki/File:Wikipedia_-_DSA_transparency_report_template_2026-08-31.xls) is included. The Commission designated Reddit, Roblox and ChatGPT on 31 August 2026, after this reporting period. [Commission designation list](https://digital-strategy.ec.europa.eu/en/policies/list-designated-vlops-and-vloses).
 
-Each report follows the DSA Implementing Regulation [(EU) 2025/40](https://eur-lex.europa.eu/eli/reg_impl/2025/40/oj) template (tables 1–11). Files are stored in their original publisher format (CSV bundle, `.xlsx`, or `.xls`).
+Each report follows the DSA Implementing Regulation [(EU) 2024/2835](https://eur-lex.europa.eu/eli/reg_impl/2024/2835/oj) template (tables 1–11). Files are stored in their original publisher format (CSV bundle, `.xlsx`, or `.xls`).
 
 > **Also archived here:** New York's **Social Media Terms-of-Service reports**
 > (a different jurisdiction/format — narrative policy PDFs filed with the NY
@@ -48,6 +48,7 @@ Each report follows the DSA Implementing Regulation [(EU) 2025/40](https://eur-l
 ├── wikimedia/
 │   ├── commons.xls
 │   ├── wikidata.xls
+│   ├── wikipedia-2026-h1.xls
 │   ├── wikipedia.xls
 │   ├── wikiversity.xls
 │   ├── wikivoyage.xls
@@ -105,7 +106,7 @@ The network-dependent download/scrape scripts (`download_*.py`,
 
 ## convert.py
 
-`refresh_vlop.py` downloads and validates the current publisher files. `convert.py` then flattens tables 3–11 from all 25 services into the compact `vlop-dsa.json` file used by the API dashboard.
+`refresh_vlop.py` downloads and validates the publisher files. `convert.py` then flattens tables 3–11 from all 26 reporting units into the compact `vlop-dsa.json` file used by the API dashboard.
 
 ```
 python3 convert.py
