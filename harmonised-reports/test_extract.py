@@ -118,3 +118,40 @@ def test_shein_rich_text_corrections_use_replacement_values():
     }
     assert values["Total number"] == 45
     assert values["Percentage of outcomes implemented"] == 100
+
+
+def test_notices_preserve_zero_and_partial_disclosures(monkeypatch):
+    facts = []
+    monkeypatch.setattr(convert, "t4_rows", facts)
+    monkeypatch.setattr(convert, "categories", [])
+    convert.process_t4(0, [
+        {"Category of illegal content": "TOTAL", "Number of notices received": "0"},
+        {"Category of illegal content": "TOTAL", "Median time to take action": "2"},
+        {"Category of illegal content": "TOTAL", "Number of notices received": ""},
+    ])
+    assert len(facts) == 2
+    assert facts[0][2:4] == [0, None]
+    assert facts[1][2] is None and facts[1][6] == 2
+
+
+def test_audience_bounds_and_report_periods():
+    assert convert.qualified_value("> 45") == (">", 45, None)
+    assert convert.qualified_value("1.5–2") == ("range", 1.5, 2)
+    assert convert.parse_amar_val("> 45") is None
+    assert convert.parse_amar_val("3.607.000") == 3607000
+    assert convert.check_period("2025-07-01/2025-12-31", "2026-01-01/2026-06-30") == "outside_reporting_period"
+
+
+def test_committed_snapshot_matches_coverage_and_source_files():
+    import hashlib
+    import json
+
+    root = Path(__file__).resolve().parents[1]
+    snapshot = json.loads((root / "vlop-dsa.json").read_bytes())
+    assert snapshot["coverage"] == json.loads((root / "filing-coverage.json").read_bytes())
+    expected = {s["service"] for s in snapshot["coverage"]["services"]
+                if s["status"] in ("expected", "supplementary reporting unit")}
+    assert {(s["service"], s["table"]) for s in snapshot["quality"]} == {
+        (service, table) for service in expected for table in range(3, 12)}
+    for source in snapshot["quality"]:
+        assert hashlib.sha256((root / source["file"]).read_bytes()).hexdigest() == source["sha256"]

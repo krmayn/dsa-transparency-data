@@ -6,6 +6,12 @@ Output: ./vlop-dsa.json
 """
 
 import csv
+from datetime import date
+import hashlib
+import math
+import subprocess
+from functools import lru_cache
+from urllib.parse import quote
 import json
 import re
 from pathlib import Path
@@ -110,23 +116,21 @@ def _surface_label(path, n):
 
 
 def table_files(d, n, surfaced=False):
-    """Return [(path, surface_label), ...] for table `n`.
-
-    Non-surfaced tables (everything except Google t6/t7) resolve to a single
-    canonical file labelled "All"; if several variants exist (e.g. Amazon's
-    `_version2`), the shortest filename wins, deterministically. Surfaced
-    tables with multiple sub-reports return one entry per surface.
-    """
-    matches = []
-    for pattern in [f"{n}_*.csv", f"*- {n}_*.csv", f"*{n}. *.csv"]:
-        matches = sorted(d.glob(pattern))
-        if matches:
-            break
+    patterns = [f"{n}_*.csv", f"*- {n}_*.csv", f"*{n}. *.csv"]
+    matches = sorted({p for pattern in patterns for p in d.glob(pattern)})
     if not matches:
-        return []
-    if not surfaced or n not in (6, 7, 8) or len(matches) == 1:
-        return [(min(matches, key=lambda p: len(p.name)), "All")]
-    return [(p, _surface_label(p, n)) for p in matches]
+        raise FileNotFoundError(f"{d}: missing Annex I table {n}")
+    if len(matches) == 1:
+        return [(matches[0], "All")]
+    if surfaced and n in (6, 7, 8):
+        files = [(p, _surface_label(p, n)) for p in matches]
+        if len({surface for _, surface in files}) == len(files):
+            return files
+    if d.name == "x" and n in (3, 6, 8) and len(matches) == 2:
+        corrected = [p for p in matches if "_FINAL_Corrected.xlsx - " in p.name]
+        if len(corrected) == 1 and "_FINAL.xlsx - " in next(p.name for p in matches if p != corrected[0]):
+            return [(corrected[0], "All")]
+    raise ValueError(f"Ambiguous source edition for {d}, table {n}: {matches}")
 
 
 def parse_num(val):
@@ -137,11 +141,17 @@ def parse_num(val):
             return int(val) if float(val) == int(val) else float(val)
         except (ValueError, OverflowError):
             return None
-    val = str(val).strip().replace(",", "")
+    val = str(val).strip()
+    if "," in val:
+        if not re.fullmatch(r"[+-]?\d{1,3}(?:,\d{3})+(?:\.\d+)?", val):
+            return None
+        val = val.replace(",", "")
     if val == "":
         return None
     try:
         f = float(val)
+        if not math.isfinite(f):
+            return None
         return int(f) if f == int(f) else f
     except ValueError:
         return None
@@ -216,6 +226,17 @@ def _xlsx_current_value(value):
     return "".join(parts)
 
 
+class SourceRow(dict):
+    """Track publisher columns read by the normalizer."""
+    def __init__(self, values):
+        super().__init__(values)
+        self.used = set()
+
+    def __getitem__(self, key):
+        self.used.add(key)
+        return super().__getitem__(key)
+
+
 def get(row, *keys):
     for k in keys:
         if k in row:
@@ -228,7 +249,7 @@ def get(row, *keys):
 
 
 def any_numeric(vals):
-    return any(v is not None and v != 0 for v in vals)
+    return any(v is not None for v in vals)
 
 
 def process_t3(svc_idx, rows):
@@ -262,7 +283,7 @@ def process_t4(svc_idx, rows):
         tf_act_law = parse_num(get(row, "Number of actions taken on the basis of the law (Trusted Flagger notices)"))
         act_tc = parse_num(get(row, "Number of actions taken on the basis of the terms and conditions of the service"))
         tf_act_tc = parse_num(get(row, "Number of actions taken on the basis of the terms and conditions of the service (Trusted Flagger notices)"))
-        nums = [notices, tf_notices, items, act_law, act_tc]
+        nums = [notices, tf_notices, items, tf_items, median, tf_median, act_law, tf_act_law, act_tc, tf_act_tc]
         if not any_numeric(nums):
             continue
         t4_rows.append([svc_idx, intern(categories, cat),
@@ -329,12 +350,7 @@ def process_t8(svc_idx, rows, surface="All"):
         scope_val = str(get(row, "Scope") or "").strip()
         raw_val = get(row, "Value")
         value = parse_num(raw_val)
-        if value is None and isinstance(raw_val, str) and " - " in raw_val:
-            parts = raw_val.split(" - ", 1)
-            v1, v2 = parse_num(parts[0].strip()), parse_num(parts[1].strip())
-            if v1 is not None and v2 is not None:
-                value = (v1 + v2) / 2
-        if not section or not indicator or value is None:
+        if not section or not indicator or value is None and not qualified_value(raw_val):
             continue
         t8_rows.append([svc_idx, intern(sections, section),
                          intern(indicators, indicator),
@@ -365,71 +381,35 @@ def process_t9(svc_idx, rows):
                          intern(scopes, scope_val), value])
 
 
+def qualified_value(raw):
+    """Bounds remain in the publisher's units. An inequality has no midpoint."""
+    text = str(raw or "").strip()
+    number = r"(\d+(?:[.,]\d+)?)"
+    interval = re.fullmatch(number + r"\s*[-–]\s*" + number, text)
+    if interval:
+        low, high = (float(x.replace(",", ".")) for x in interval.groups())
+        if low <= high:
+            return ("range", low, high)
+    bound = re.fullmatch(r"(>=|<=|>|<|≥|≤)\s*" + number, text)
+    if bound:
+        op, magnitude = bound.groups()
+        value = float(magnitude.replace(",", "."))
+        return (op, value, None) if op in (">", ">=", "≥") else (op, None, value)
+    return None
+
+
 def parse_amar_val(raw):
-    """Parse an AMAR value that may use M-suffix, range, or "> X" notation.
-
-    The < 1000 → ×1e6 heuristic (for platforms like Booking.com that report
-    in millions without an explicit suffix) is applied *only* when the value
-    is derived from a range ("X - Y") or inequality ("> X") — not for bare
-    numbers, which may be genuine small counts (e.g. Zalando's LU=9).
-
-    Also handles European dot-thousands separators (e.g. Zalando "35.852.803").
-    """
-    if raw is None:
+    if raw is None or qualified_value(raw):
         return None
-    s = str(raw).strip()
-    if not s:
+    text = str(raw).strip()
+    if isinstance(raw, str) and re.fullmatch(r"\d{1,3}(?:\.\d{3})+", text):
+        text = text.replace(".", "")
+    multiplier = {"K": 1000, "M": 1000000, "B": 1000000000}.get(text[-1:].upper())
+    number = parse_num(text[:-1] if multiplier else text)
+    if number is None:
         return None
-
-    def parse_bound(val_str, scale_if_small=False):
-        val_str = val_str.strip()
-        if not val_str:
-            return None
-        multiplier = 1
-        upper = val_str.upper()
-        if upper.endswith('M'):
-            multiplier = 1_000_000
-            val_str = val_str[:-1].strip()
-        elif upper.endswith('B'):
-            multiplier = 1_000_000_000
-            val_str = val_str[:-1].strip()
-        elif upper.endswith('K'):
-            multiplier = 1_000
-            val_str = val_str[:-1].strip()
-        # European dot-thousands separator: "35.852.803" → 35852803
-        # Check before parse_num so "35.852" isn't silently kept as a float
-        if re.match(r'^\d{1,3}(\.\d{3})+$', val_str):
-            val_str = val_str.replace('.', '')
-        num = parse_num(val_str)
-        if num is None:
-            return None
-        val = num * multiplier
-        if scale_if_small and 0 < val < 1000:
-            val *= 1_000_000
-        return val
-
-    def finish(value):
-        if value is None:
-            return None
-        rounded = round(value)
-        return rounded if abs(rounded - value) < 1 else value
-
-    # "> X" or "< X" — strip inequality; apply scale heuristic (value is in millions)
-    if s.startswith('>') or s.startswith('<'):
-        return finish(parse_bound(s[1:].strip(), scale_if_small=True))
-
-    # Range with possibly irregular spacing around '-': "X - Y", "X- Y", "X -Y"
-    if '-' in s and not s.startswith('-'):
-        parts = s.split('-', 1)
-        if len(parts) == 2:
-            v1 = parse_bound(parts[0], scale_if_small=True)
-            v2 = parse_bound(parts[1], scale_if_small=True)
-            if v1 is not None and v2 is not None:
-                return finish((v1 + v2) / 2)
-            return None
-
-    # Bare value — no scale heuristic (genuine small counts must not be inflated)
-    return finish(parse_bound(s, scale_if_small=False))
+    value = number * (multiplier or 1)
+    return int(value) if math.isfinite(value) and value >= 0 and value == int(value) else None
 
 
 def process_t10(svc_idx, rows):
@@ -439,7 +419,7 @@ def process_t10(svc_idx, rows):
         if not scope_val:
             continue
         value = parse_amar_val(get(row, "Value"))
-        if value is None:
+        if value is None and not qualified_value(get(row, "Value")):
             continue
         t10_rows.append([svc_idx, intern(scopes, scope_val), value])
 
@@ -472,112 +452,162 @@ def build_category_labels():
     return labels
 
 
-def process_service_from_dir(svc_idx, d):
-    svc_name = services[svc_idx]
-    svc_def = next((s for s in SERVICE_DEFS if s["name"] == svc_name), {})
-    surfaced = svc_def.get("surfaces", False)
-    for path, _ in table_files(d, 3):
-        process_t3(svc_idx, read_csv(path))
-
-    for path, _ in table_files(d, 4):
-        process_t4(svc_idx, read_csv(path))
-
-    for path, _ in table_files(d, 5):
-        process_t5_t6(svc_idx, read_csv(path),
-                       "Category of illegal content", t5_rows)
-
-    for path, surface in table_files(d, 6, surfaced):
-        process_t5_t6(svc_idx, read_csv(path),
-                       "Category of incompatibility with the provider's terms and conditions",
-                       t6_rows, surface=surface)
-
-    for path, surface in table_files(d, 7, surfaced):
-        process_t7(svc_idx, read_csv(path), surface=surface)
-
-    for path, surface in table_files(d, 8, surfaced):
-        process_t8(svc_idx, read_csv(path), surface=surface)
-
-    for path, _ in table_files(d, 9):
-        process_t9(svc_idx, read_csv(path))
-
-    for path, _ in table_files(d, 10):
-        process_t10(svc_idx, read_csv(path))
-
-    for path, _ in table_files(d, 11):
-        process_t11(svc_idx, read_csv(path))
+SHEETS = ("3_member_states_orders", "4_notices", "5_own_initiative_illegal",
+          "6_own_initiative_TC", "7_appeals_and_recidivism", "8_automated_means",
+          "9_human_resources", "10_AMAR", "11_qualitative")
 
 
-def process_service_from_xls(svc_idx, xls_path):
-    process_t3(svc_idx, read_xls_sheet(xls_path, "3_member_states_orders"))
-    process_t4(svc_idx, read_xls_sheet(xls_path, "4_notices"))
-    process_t5_t6(svc_idx, read_xls_sheet(xls_path, "5_own_initiative_illegal"),
-                  "Category of illegal content", t5_rows)
-    process_t5_t6(svc_idx, read_xls_sheet(xls_path, "6_own_initiative_TC"),
-                  "Category of incompatibility with the provider's terms and conditions",
-                  t6_rows, surface="All")
-    process_t7(svc_idx, read_xls_sheet(xls_path, "7_appeals_and_recidivism"))
-    process_t8(svc_idx, read_xls_sheet(xls_path, "8_automated_means"))
-    process_t9(svc_idx, read_xls_sheet(xls_path, "9_human_resources"))
-    process_t10(svc_idx, read_xls_sheet(xls_path, "10_AMAR"))
-    process_t11(svc_idx, read_xls_sheet(xls_path, "11_qualitative"))
+@lru_cache(maxsize=None)
+def source_edition(path):
+    relative = str(path.relative_to(REPORTS_DIR))
+    revision = subprocess.check_output(
+        ["git", "log", "-1", "--format=%H", "--", relative], cwd=REPORTS_DIR, text=True
+    ).strip()
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    if not revision or subprocess.run(
+        ["git", "diff", "--quiet", revision, "--", relative], cwd=REPORTS_DIR
+    ).returncode:
+        raise ValueError(f"Archive the exact publisher file before building: {relative}")
+    return digest, f"https://github.com/krmayn/dsa-transparency-data/blob/{revision}/{quote(relative)}"
 
 
-def process_service_from_xlsx(svc_idx, xlsx_path):
-    process_t3(svc_idx, read_xlsx_sheet(xlsx_path, "3_member_states_orders"))
-    process_t4(svc_idx, read_xlsx_sheet(xlsx_path, "4_notices"))
-    process_t5_t6(svc_idx, read_xlsx_sheet(xlsx_path, "5_own_initiative_illegal"),
-                  "Category of illegal content", t5_rows)
-    process_t5_t6(svc_idx, read_xlsx_sheet(xlsx_path, "6_own_initiative_TC"),
-                  "Category of incompatibility with the provider's terms and conditions",
-                  t6_rows, surface="All")
-    process_t7(svc_idx, read_xlsx_sheet(xlsx_path, "7_appeals_and_recidivism"))
-    process_t8(svc_idx, read_xlsx_sheet(xlsx_path, "8_automated_means"))
-    process_t9(svc_idx, read_xlsx_sheet(xlsx_path, "9_human_resources"))
-    process_t10(svc_idx, read_xlsx_sheet(xlsx_path, "10_AMAR"))
-    process_t11(svc_idx, read_xlsx_sheet(xlsx_path, "11_qualitative"))
+def check_period(reported, expected):
+    if not reported or "YYYY" in str(reported):
+        return "period_from_filing"
+    if reported == expected:
+        return None
+    try:
+        start, end = (date.fromisoformat(part) for part in reported.split("/"))
+        first, last = (date.fromisoformat(part) for part in expected.split("/"))
+    except (ValueError, AttributeError):
+        return "invalid_source_period"
+    if start > end:
+        return "invalid_source_period"
+    if end < first or start > last:
+        return "outside_reporting_period"
+    return "different_coverage_dates"
+
+
+def import_table(service, number, path, sheet, surface, rows, period):
+    if not rows:
+        raise ValueError(f"Empty or missing table {number} in {path}")
+    facts = (t3_rows, t4_rows, t5_rows, t6_rows, t7_rows, t8_rows, t9_rows, t10_rows, t11_rows)[number - 3]
+    headers = list(rows[0])
+    records = []
+    seen = set()
+
+    def audited_rows():
+        for values in rows:
+            row = SourceRow(values)
+            previous = len(facts)
+            yield row
+            issues = {}
+            period_issue = check_period(get(row, "Reporting period"), period)
+            if period_issue:
+                issues["period"] = period_issue
+                if period_issue == "outside_reporting_period" and len(facts) > previous:
+                    facts.pop()
+
+            dimensions = {"Applicability", "Service", "Reporting period", "Section", "Indicator",
+                          "Scope", "Category of illegal content",
+                          "Category of incompatibility with the provider's terms and conditions"}
+            for column, header in enumerate(headers):
+                cell = row.get(header)
+                if cell is None or cell == "":
+                    continue
+                label = str(header).strip()
+                if label in dimensions or number == 11 and label == "Value":
+                    continue
+                if header not in row.used:
+                    issues[column] = "source_only"
+                elif parse_num(cell) is None and not qualified_value(cell):
+                    if number == 10 and parse_amar_val(cell) is not None:
+                        continue
+                    token = str(cell).strip().casefold()
+                    issues[column] = {"not applicable": "not_applicable", "suppressed": "suppressed",
+                                      "unavailable": "unavailable"}.get(token, "review")
+                elif label.startswith("Number of"):
+                    value = parse_num(cell)
+                    if value is not None and (value < 0 or value != int(value)):
+                        issues[column] = "check_count"
+            key = tuple(str(row.get(h, "")).strip() for h in headers if str(h).strip() in dimensions)
+            if key in seen:
+                issues["row"] = "repeated_dimensions"
+            seen.add(key)
+            if number == 4 and len(facts) > previous:
+                total, trusted = facts[-1][2:4]
+                if total is not None and trusted is not None and trusted > total:
+                    issues["trusted_flaggers"] = "subset_exceeds_total"
+            raw = [row.get(h) for h in headers]
+            bounds = qualified_value(get(row, "Value")) if number in (8, 10) else None
+            records.append([len(facts) if len(facts) > previous else None, raw, bounds, issues])
+
+    stream = audited_rows()
+    if number in (5, 6):
+        category = ("Category of illegal content" if number == 5 else
+                    "Category of incompatibility with the provider's terms and conditions")
+        process_t5_t6(service, stream, category, facts, surface if number == 6 else None)
+    elif number in (7, 8):
+        (process_t7 if number == 7 else process_t8)(service, stream, surface)
+    else:
+        {3: process_t3, 4: process_t4, 9: process_t9, 10: process_t10,
+         11: process_t11}[number](service, stream)
+    digest, url = source_edition(path)
+    prior = path.with_name(path.name.replace("_FINAL_Corrected.", "_FINAL."))
+    supersedes = None
+    if prior != path and prior.is_file():
+        previous_hash, previous_url = source_edition(prior)
+        supersedes = {"sha256": previous_hash, "archive_url": previous_url}
+    return {"supersedes": supersedes, "service": services[service], "table": number, "surface": surface,
+            "file": str(path.relative_to(REPORTS_DIR)), "sheet": sheet,
+            "sha256": digest, "archive_url": url,
+            "headers": headers, "rows": records}
+
+
+def process_service_from_dir(service, directory, period=None):
+    if period is None:
+        period = json.loads((REPORTS_DIR / "filing-coverage.json").read_text())["period"]
+    definition = next((s for s in SERVICE_DEFS if s["name"] == services[service]), {})
+    sources = []
+    for number in range(3, 12):
+        for path, surface in table_files(directory, number, definition.get("surfaces", False)):
+            sources.append(import_table(service, number, path, None, surface, read_csv(path), period))
+    return sources
 
 
 def main():
+    coverage = json.loads((REPORTS_DIR / "filing-coverage.json").read_text())
+    expected = {r["service"] for r in coverage["services"]
+                if r["status"] in ("expected", "supplementary reporting unit")}
+    configured = [s["name"] for s in SERVICE_DEFS]
+    if set(configured) != expected or len(configured) != len(expected):
+        raise ValueError("Source configuration differs from the reporting-period roster")
+    quality = []
     for svc_def in SERVICE_DEFS:
         svc_name = svc_def["name"]
         platform = svc_def["platform"]
         print(f"Processing {svc_name}...")
 
-        # Register every service up front so its id is its fixed position in
-        # SERVICE_DEFS, independent of which sources happen to be present. A
-        # missing source then yields a service with no fact rows rather than
-        # compacting the ids of later services — which would silently misalign
-        # every fact row's service_id against the services array.
         svc_idx = intern(services, svc_name)
-        if len(service_platforms) <= svc_idx:
-            service_platforms.append(platform)
-
+        service_platforms.append(platform)
         if "dir" in svc_def:
-            d = REPORTS_DIR / svc_def["dir"]
-            if not d.exists():
-                print(f"  WARNING: missing {d}")
-                continue
-            process_service_from_dir(svc_idx, d)
-
-        elif "xlsx" in svc_def:
-            xlsx_path = REPORTS_DIR / svc_def["xlsx"]
-            if not xlsx_path.exists():
-                print(f"  WARNING: missing {xlsx_path}")
-                continue
-            process_service_from_xlsx(svc_idx, xlsx_path)
-
-        elif "xls" in svc_def:
-            xls_path = REPORTS_DIR / svc_def["xls"]
-            if not xls_path.exists():
-                print(f"  WARNING: missing {xls_path}")
-                continue
-            process_service_from_xls(svc_idx, xls_path)
+            quality.extend(process_service_from_dir(svc_idx, REPORTS_DIR / svc_def["dir"], coverage["period"]))
+        else:
+            for number, sheet in enumerate(SHEETS, 3):
+                legacy = "xls" in svc_def
+                path = REPORTS_DIR / svc_def["xls" if legacy else "xlsx"]
+                if svc_name == "App Store" and number == 3:
+                    sheet = "3_member_state_orders"
+                reader = read_xls_sheet if legacy else read_xlsx_sheet
+                quality.append(import_table(svc_idx, number, path, sheet, "All", reader(path, sheet), coverage["period"]))
 
     category_labels = build_category_labels()
 
     out = {
+        "coverage": coverage,
+        "quality": quality,
         "meta": {
-            "period": "2026-01-01/2026-06-30",
+            "period": coverage["period"],
             "generated": "2026-12-02",
         },
         "services": services,
@@ -600,8 +630,10 @@ def main():
     }
 
     OUT_FILE.parent.mkdir(parents=True, exist_ok=True)
-    with open(OUT_FILE, "w") as f:
-        json.dump(out, f, separators=(",", ":"))
+    temporary = OUT_FILE.with_suffix(".json.tmp")
+    with temporary.open("w") as f:
+        json.dump(out, f, separators=(",", ":"), default=str, allow_nan=False)
+    temporary.replace(OUT_FILE)
 
     print(f"\nWritten to {OUT_FILE}")
     print(f"  services: {services}")

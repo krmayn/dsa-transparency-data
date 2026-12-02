@@ -1,0 +1,240 @@
+{
+  "period": "2026-01-01/2026-06-30",
+  "source": "https://digital-strategy.ec.europa.eu/en/policies/list-designated-vlops-and-vloses",
+  "services": [
+    {
+      "service": "AliExpress",
+      "dates": {
+        "designation": "2023-04-25"
+      },
+      "status": "expected",
+      "publisher_url": "https://files.alicdn.com/tpsservice/474273ced7af5400e2be5c4d371ad158.zip"
+    },
+    {
+      "service": "Amazon",
+      "dates": {
+        "designation": "2023-04-25"
+      },
+      "status": "expected",
+      "publisher_url": "https://trustworthyshopping.aboutamazon.com/eu-transparency-report-amazon-jan-jun-2026"
+    },
+    {
+      "service": "App Store",
+      "dates": {
+        "designation": "2023-04-25"
+      },
+      "status": "expected",
+      "publisher_url": "https://www.apple.com/legal/dsa/transparency/eu/App-Store-August-2026.xlsx"
+    },
+    {
+      "service": "Bing",
+      "dates": {
+        "designation": "2023-04-25"
+      },
+      "status": "expected",
+      "publisher_url": "https://cdn-dynmedia-1.microsoft.com/is/content/microsoftcorp/CY2026-H1-Microsoft-Bing-EU-DSA-Report1.xlsx"
+    },
+    {
+      "service": "Booking.com",
+      "dates": {
+        "designation": "2023-04-25"
+      },
+      "status": "expected",
+      "publisher_url": "https://q-xx.bstatic.com/data/mobile/DSA_Transparency_Report_-_7th_report_-_28_August_2026.zip"
+    },
+    {
+      "service": "ChatGPT",
+      "dates": {
+        "designation": "2026-08-31"
+      },
+      "status": "designated after period"
+    },
+    {
+      "service": "Facebook",
+      "dates": {
+        "designation": "2023-04-25"
+      },
+      "status": "expected",
+      "publisher_url": "https://transparency.meta.com/reports/regulatory-transparency-reports/"
+    },
+    {
+      "service": "Google Maps",
+      "dates": {
+        "designation": "2023-04-25"
+      },
+      "status": "expected",
+      "publisher_url": "https://transparencyreport.google.com/report-downloads?hl=en"
+    },
+    {
+      "service": "Google Play",
+      "dates": {
+        "designation": "2023-04-25"
+      },
+      "status": "expected",
+      "publisher_url": "https://transparencyreport.google.com/report-downloads?hl=en"
+    },
+    {
+      "service": "Google Search",
+      "dates": {
+        "designation": "2023-04-25"
+      },
+      "status": "expected",
+      "publisher_url": "https://transparencyreport.google.com/report-downloads?hl=en"
+    },
+    {
+      "service": "Google Shopping",
+      "dates": {
+        "designation": "2023-04-25"
+      },
+      "status": "expected",
+      "publisher_url": "https://transparencyreport.google.com/report-downloads?hl=en"
+    },
+    {
+      "service": "Instagram",
+      "dates": {
+        "designation": "2023-04-25"
+      },
+      "status": "expected",
+      "publisher_url": "https://transparency.meta.com/reports/regulatory-transparency-reports/"
+    },
+    {
+      "service": "LinkedIn",
+      "dates": {
+        "designation": "2023-04-25"
+      },
+      "status": "expected",
+      "publisher_url": "https://delivery-p143253-e1476319.adobeaemcloud.com/adobe/assets/urn:aaid:aem:5a48363c-f3e8-494e-8373-d3719fe2e64b/original/as/LinkedIn-August-2026-Digital-Services-Act-Transparency-Report%201.zip"
+    },
+    {
+      "service": "Pinterest",
+      "dates": {
+        "designation": "2023-04-25"
+      },
+      "status": "expected",
+      "publisher_url": "https://cdn.sanity.io/files/26f0hyrt/pinpolicy_prod/a3222c3ee1b4b5a9385fc4194174751ec71d1cbb.zip"
+    },
+    {
+      "service": "Pornhub",
+      "dates": {
+        "designation": "2023-12-20"
+      },
+      "status": "expected",
+      "publisher_url": "https://ei.phncdn.com/static/misc/legal/Pornhub_DSA_Transparency_Report_August_2026_1787935691.zip"
+    },
+    {
+      "service": "Reddit",
+      "dates": {
+        "designation": "2026-08-31"
+      },
+      "status": "designated after period"
+    },
+    {
+      "service": "Roblox",
+      "dates": {
+        "designation": "2026-08-31"
+      },
+      "status": "designated after period"
+    },
+    {
+      "service": "SHEIN",
+      "dates": {
+        "designation": "2024-04-26"
+      },
+      "status": "expected",
+      "publisher_url": "https://shein.ltwebstatic.com/tinypic/2026/09/02/17883154343995654501.xlsx"
+    },
+    {
+      "service": "Snapchat",
+      "dates": {
+        "designation": "2023-04-25"
+      },
+      "status": "expected",
+      "publisher_url": "https://assets.ctfassets.net/kw9k15zxztrs/6x5387aq1lqbPysLxLJ2dd/1a6a4bf6918b6f98e41250d5f0fe570f/Snap_DSA_TR_H1_2026.xlsx"
+    },
+    {
+      "service": "Stripchat",
+      "dates": {
+        "designation": "2023-12-20",
+        "termination of designation": "2025-05-27"
+      },
+      "status": "designation ended before period"
+    },
+    {
+      "service": "Temu",
+      "dates": {
+        "designation": "2024-05-31"
+      },
+      "status": "expected",
+      "publisher_url": "https://www.temu.com/transparency-center-reports.html"
+    },
+    {
+      "service": "TikTok",
+      "dates": {
+        "designation": "2023-04-25"
+      },
+      "status": "expected",
+      "publisher_url": "https://sf16-va.tiktokcdn.com/obj/eden-va2/zayvwlY_fjulyhwzuhy%5B/ljhwZthlaukjlkulzlp/DSA_H1_2026/TikTok%20DSA%20Transparency%20Report%20Jan-June%202026_.zip"
+    },
+    {
+      "service": "WhatsApp Channels",
+      "dates": {
+        "designation": "2026-01-26"
+      },
+      "status": "expected",
+      "publisher_url": "https://www.whatsapp.com/legal/transparencyreports?lang=en"
+    },
+    {
+      "service": "Wikipedia",
+      "dates": {
+        "designation": "2023-04-25"
+      },
+      "status": "expected",
+      "publisher_url": "https://foundation.wikimedia.org/wiki/File:Wikipedia_-_DSA_transparency_report_template_2026-08-31.xls"
+    },
+    {
+      "service": "X",
+      "dates": {
+        "designation": "2023-04-25"
+      },
+      "status": "expected",
+      "publisher_url": "https://transparency.x.com/content/dam/transparency-twitter/dsa/transparency-report/DSA-Transparency-Report-H1-2026.zip"
+    },
+    {
+      "service": "XNXX",
+      "dates": {
+        "designation": "2024-07-10"
+      },
+      "status": "expected",
+      "publisher_url": "https://public-assets.xnxx-cdn.com/transparency/XNXX+-+Transparency+report+-+January-June+2026.zip"
+    },
+    {
+      "service": "XVideos",
+      "dates": {
+        "designation": "2023-12-20"
+      },
+      "status": "expected",
+      "publisher_url": "https://public-assets.xvideos-cdn.com/transparency/XVideos+-+Transparency+report+-+January-June+2026.zip"
+    },
+    {
+      "service": "YouTube",
+      "dates": {
+        "designation": "2023-04-25"
+      },
+      "status": "expected",
+      "publisher_url": "https://transparencyreport.google.com/report-downloads?hl=en"
+    },
+    {
+      "service": "Zalando",
+      "dates": {
+        "designation": "2023-04-25"
+      },
+      "status": "expected",
+      "publisher_url": "https://corporate.zalando.com/sites/default/files/media-download/zalando-se_dsa-transparency-report-august-2026.zip"
+    },
+    {
+      "service": "Multi-Services",
+      "status": "supplementary reporting unit",
+      "publisher_url": "https://transparencyreport.google.com/report-downloads?hl=en"
+    }
+  ]
+}
